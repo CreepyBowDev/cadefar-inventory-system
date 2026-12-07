@@ -136,7 +136,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
       { key: 'consultar-proximos', label: 'Consultar productos próximos a vencer', path: '/vencimientos', roles: [ROLES.ADMINISTRADOR, ROLES.REGENTE] },
       { key: 'consultar-vencidos', label: 'Consultar productos vencidos', path: '/vencimientos/vencidos', roles: [ROLES.ADMINISTRADOR, ROLES.REGENTE] },
       { key: 'retiro-vencimiento', label: 'Registrar retiro por vencimiento', path: '/vencimientos/vencidos', matchPaths: ['/inventario/medicamentos/:idMedicamento/existencias/:idExistencia/retiro-vencimiento'], roles: [ROLES.REGENTE] },
-      { key: 'retiro-dano', label: 'Registrar retiro por daño', path: '/inventario', matchPaths: ['/inventario/medicamentos/:idMedicamento/existencias/:idExistencia/retiro-dano'], roles: [ROLES.REGENTE] }
+      { key: 'retiro-dano', label: 'Registrar retiro por daño', path: '/inventario', matchPaths: ['/inventario/medicamentos/:idMedicamento/existencias/:idExistencia/retiro-dano'], roles: [ROLES.REGENTE] },
+      { key: 'alertas-telegram', label: 'Alertas por Telegram', path: '/vencimientos/alertas-telegram', roles: [ROLES.ADMINISTRADOR, ROLES.REGENTE] } // CU57
     ],
     available: true
   },

@@ -4,6 +4,8 @@ import { Modal } from '../../../components/Modal.jsx';
 import { costoDecimal } from '../../../utils/presentacion.js';
 import { generarClaveVenta, prepararVenta, calcularImportesVenta } from '../utils/ventaForm.js';
 import { VentaLinea } from './VentaLinea.jsx';
+import { VentaEscanerMedicamento } from './VentaEscanerMedicamento.jsx';
+import { VentaAlertaDuplicidad, useDuplicidadPrincipio } from './VentaAlertaDuplicidad.jsx';
 
 const nuevaLinea = key => ({ key, idMedicamento: '', idExistencia: '', existencia: null, cantidad: '', precioUnitario: '' });
 
@@ -14,6 +16,7 @@ export const VentaForm = ({ medicamentos, submitting, attempted, apiError, statu
   const reviewButton = useRef(null);
   const [error, setError] = useState('');
   const [review, setReview] = useState(null);
+  const duplicidad = useDuplicidadPrincipio(form.detalles); // CU59
   const blocked = submitting || status === 401 || status === 403;
   let importes;
   try { if (form.detalles.length) importes = calcularImportesVenta(form.detalles); } catch { /* Borrador incompleto. */ }
@@ -37,8 +40,20 @@ export const VentaForm = ({ medicamentos, submitting, attempted, apiError, statu
         {form.detalles.map((linea, index) => <VentaLinea key={linea.key} linea={linea} index={index} medicamentos={medicamentos} disabled={blocked || !!review}
           onChange={cambios => { setError(''); setForm(actual => ({ ...actual, detalles: actual.detalles.map(d => d.key === linea.key ? { ...d, ...cambios } : d) })); }}
           onRemove={() => { setError(''); setForm(actual => ({ ...actual, detalles: actual.detalles.filter(d => d.key !== linea.key) })); }} />)}
+        {/* CU56 · Buscar medicamento escaneando el código de barras */}
+        <VentaEscanerMedicamento disabled={blocked || !!review} onEncontrado={medicamento => {
+          if (!medicamentos.some(m => m.idMedicamento === medicamento.idMedicamento && m.estado)) { setError('El medicamento escaneado no está disponible para la venta.'); return; }
+          setError('');
+          setForm(actual => {
+            const vacia = actual.detalles.find(d => !d.idMedicamento);
+            const cambios = { idMedicamento: String(medicamento.idMedicamento), idExistencia: '', existencia: null };
+            return vacia ? { ...actual, detalles: actual.detalles.map(d => d.key === vacia.key ? { ...d, ...cambios } : d) }
+              : { ...actual, detalles: [...actual.detalles, { ...nuevaLinea(nextKey.current++), ...cambios }] };
+          });
+        }} />
         <button className="button button--secondary" type="button" disabled={blocked || !!review} onClick={() => { const linea = nuevaLinea(nextKey.current++); setForm(actual => ({ ...actual, detalles: [...actual.detalles, linea] })); }}>Agregar medicamento</button>
       </section>
+      <VentaAlertaDuplicidad resultado={duplicidad} />
       <p className="venta-form__total">Total estimado: <strong>{importes ? costoDecimal(importes.total) : '—'}</strong></p>
       <p className="form-field__help">El backend calcula y devuelve los importes definitivos. Guardar crea una venta PENDIENTE, no una venta confirmada.</p>
       <FeedbackMessage message={error || apiError} />
@@ -48,6 +63,7 @@ export const VentaForm = ({ medicamentos, submitting, attempted, apiError, statu
     </form>
     <Modal manageFocus returnFocusRef={reviewButton} open={!!review} title="Guardar venta pendiente" description="Se guardarán la venta y sus productos sin descontar ni reservar inventario. Las recetas se registran después y la confirmación es una operación posterior." onClose={() => { if (!submitting) setReview(null); }}>
       {review && <><p className="venta-clave">Clave: {review.claveOperacion}</p><ol className="venta-review">{review.detalles.map((d, index) => <li key={index}><strong>{medicamentos.find(m => m.idMedicamento === d.idMedicamento)?.nombreComercial}</strong><p>Cantidad: {d.cantidad} · Precio: {costoDecimal(d.precioUnitario)} · Referencia provisional #{d.idExistencia}</p></li>)}</ol><p>Total estimado: <strong>{costoDecimal(calcularImportesVenta(review.detalles).total)}</strong></p>
+        <VentaAlertaDuplicidad resultado={duplicidad} compacta />
         <div className="modal__actions"><button className="button button--secondary" type="button" disabled={submitting} onClick={() => setReview(null)}>Volver al formulario</button><button className="button button--primary" type="button" disabled={submitting} onClick={guardar}>{submitting ? 'Guardando…' : 'Guardar pendiente'}</button></div></>}
     </Modal>
   </>;

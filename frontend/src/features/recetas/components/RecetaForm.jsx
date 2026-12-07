@@ -3,6 +3,7 @@ import { FeedbackMessage } from '../../../components/FeedbackMessage.jsx';
 import { ConfirmDialog } from '../../../components/ConfirmDialog.jsx';
 import { cantidad } from '../../../utils/presentacion.js';
 import { prepararReceta } from '../utils/recetaForm.js';
+import { RecetaOcr } from './RecetaOcr.jsx'; // CU58
 
 export const RecetaForm = ({ venta, form, onChange, onSubmit, busy, blocked, apiError, status }) => {
   const [error, setError] = useState('');
@@ -23,6 +24,8 @@ export const RecetaForm = ({ venta, form, onChange, onSubmit, busy, blocked, api
   };
   return <>
     <form className="receta-form" onSubmit={revisar} autoComplete="off">
+      {/* CU58 · Leer receta con la cámara (OCR): propone datos, el usuario los revisa */}
+      <RecetaOcr disabled={busy || blocked || !!review} onAplicar={datos => { setError(''); onChange({ ...form, ...datos }); }} />
       <fieldset disabled={busy || blocked || !!review}>
         <legend>Datos de la receta física</legend>
         <p className="form-field__help">Venta #{venta.idVenta}. El registro queda pendiente de revisión y no confirma la venta. No se adjuntan archivos.</p>

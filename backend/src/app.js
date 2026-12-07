@@ -9,6 +9,8 @@ import { principioActivoRouter } from './presentation/routes/principio-activo.ro
 import { inventarioRouter } from './presentation/routes/inventario.router.js';
 import { compraRouter } from './presentation/routes/compra.router.js';
 import { ventaRouter } from './presentation/routes/venta.router.js';
+import { asistenteIaRouter } from './presentation/routes/asistente-ia.router.js'; // CU60
+import { alertasTelegramRouter } from './presentation/routes/alertas-telegram.router.js'; // CU57
 import { reporteRouter } from './presentation/routes/reporte.router.js';
 import { bitacoraAuditoriaRouter } from './presentation/routes/bitacora-auditoria.router.js';
 import { errorHandler } from './presentation/middlewares/error.middleware.js';
@@ -56,6 +58,8 @@ app.use('/api/compras', compraRouter);
 app.use('/api/ventas', ventaRouter);
 app.use('/api/reportes', reporteRouter);
 app.use('/api/bitacora', bitacoraAuditoriaRouter);
+app.use('/api/alertas-telegram', alertasTelegramRouter); // CU57
+app.use('/api/asistente-ia', asistenteIaRouter); // CU60
 
 app.use(auditoriaAuthErrorMiddleware);
 app.use(errorHandler);

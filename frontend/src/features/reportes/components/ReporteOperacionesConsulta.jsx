@@ -6,6 +6,7 @@ import { useReporteConsulta } from '../hooks/useReporteConsulta.js';
 import { ReporteFilters } from './ReporteFilters.jsx';
 import { ExportacionTabular } from './ExportacionTabular.jsx';
 import { ReporteFuenteEstadisticas } from './ReporteFuenteEstadisticas.jsx';
+import { ReporteVoz } from './ReporteVoz.jsx'; // CU55
 import '../styles/reportes.css';
 
 // Coordinación compartida exclusivamente por CU38/CU39; cada página aporta su resultado.
@@ -23,6 +24,7 @@ export const ReporteOperacionesConsulta = ({ tipo, consultar, titulo, descripcio
   return <div className={`catalogo-page reporte-operaciones-page reporte-${tipo}-page`}>
     <header className="page-heading"><div><h2>{titulo}</h2><p>{descripcion}</p></div></header>
     <section className="catalogo-panel" aria-label={`Consulta del reporte de ${tipo}`}>
+      <ReporteVoz tipoActual={tipo} />
       {ampliada && <fieldset className="reporte-vista"><legend>Vista del reporte de {tipo}</legend><label><input type="radio" name="reporte-vista" value="CONSULTA" checked={!estadisticas} onChange={() => { setSeleccionEstadisticas(false); cambiarVista('CONSULTA'); }} />Consulta</label><label><input type="radio" name="reporte-vista" value="ESTADISTICAS" checked={estadisticas} onChange={() => setSeleccionEstadisticas(true)} />Estadísticas</label></fieldset>}
       <ReporteFilters tipo={tipo} borrador={borrador} onChange={cambiarBorrador} disabled={consulta.loading || restringida} onSearch={buscar} onClear={limpiar} />
       <FeedbackMessage message={errorLocal || aplicada.error} />

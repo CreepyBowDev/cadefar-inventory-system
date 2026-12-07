@@ -1,0 +1,24 @@
+
+/* CU60 · Asistente de IA */
+.asistente-ia__burbuja { position: fixed; right: 22px; bottom: 22px; z-index: 900; width: 58px; height: 58px; border-radius: 50%; border: 0; background: #16645c; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.asistente-ia__burbuja:hover { background: #0f4c46; }
+.asistente-ia { position: fixed; right: 22px; bottom: 92px; z-index: 900; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 130px)); display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden; color: #172b36; }
+.asistente-ia__cabecera { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #16645c; color: #fff; }
+.asistente-ia__cabecera div { display: grid; }
+.asistente-ia__cabecera small { opacity: .85; font-size: .75rem; }
+.asistente-ia__cabecera button { background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; }
+.asistente-ia__mensajes { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #f4f7f8; }
+.asistente-ia__msg { max-width: 88%; padding: 8px 11px; border-radius: 12px; font-size: .92rem; line-height: 1.4; }
+.asistente-ia__msg--usuario { align-self: flex-end; background: #16645c; color: #fff; border-bottom-right-radius: 3px; }
+.asistente-ia__msg--asistente { align-self: flex-start; background: #fff; border: 1px solid #dde6e8; border-bottom-left-radius: 3px; }
+.asistente-ia__msg--error { border-color: #f1b5ae; color: #b42318; }
+.asistente-ia__texto p { margin: 0 0 4px; }
+.asistente-ia__texto li { margin-left: 16px; }
+.asistente-ia__fuente { display: block; margin-top: 4px; color: #6b7b82; font-size: .72rem; }
+.asistente-ia__pensando { color: #16645c; font-style: italic; }
+.asistente-ia__bienvenida p { margin: 0 0 8px; }
+.asistente-ia__sugerencias { display: flex; flex-wrap: wrap; gap: 6px; }
+.asistente-ia__sugerencias button { border: 1px solid #16645c; background: #fff; color: #16645c; border-radius: 14px; padding: 5px 10px; font-size: .8rem; cursor: pointer; }
+.asistente-ia__aviso { background: #fff8e6; border: 1px solid #f0b429; padding: 8px; border-radius: 8px; font-size: .85rem; }
+.asistente-ia__form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #dde6e8; }
+.asistente-ia__form input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #c7d3d6; border-radius: 8px; }

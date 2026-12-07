@@ -6,6 +6,7 @@ import { ChangeOwnPasswordDialog } from '../features/usuarios/components/ChangeO
 import { useAuth } from '../hooks/useAuth.js';
 import { AppHeader } from './components/AppHeader.jsx';
 import { AppSidebar } from './components/AppSidebar.jsx';
+import { AsistenteIa } from '../features/asistente/components/AsistenteIa.jsx'; // CU60
 import '../styles/app-shell.css';
 import '../styles/app-foundations.css';
 
@@ -73,6 +74,9 @@ export const MainLayout = () => {
           <Outlet />
         </div>
       </main>
+
+      {/* CU60 · Asistente de IA disponible en todas las pantallas */}
+      <AsistenteIa usuario={usuario} />
 
       <ChangeOwnPasswordDialog
         open={passwordDialogOpen}

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { ROLES } from '../../../constants/roles.js';
@@ -16,7 +16,9 @@ export const ExportacionTabular = ({ fuente, pendiente = false, restringida = fa
   const id = useId();
   const location = useLocation();
   const { usuario, loading } = useAuth();
-  const [formato, setFormato] = useState('');
+  const [formato, setFormato] = useState(location.state?.formatoVoz || '');
+  // CU55 · si el formato se pidió por voz, queda preseleccionado
+  useEffect(() => { if (location.state?.formatoVoz) setFormato(location.state.formatoVoz); }, [location.key, location.state?.formatoVoz]);
   const permitido = !loading && usuario && (usuario.idRol === ROLES.ADMINISTRADOR || (['perdidas', 'movimientos'].includes(fuente) && usuario.idRol === ROLES.REGENTE));
   const estadistica = presentacion === 'ESTADISTICA';
   // CSV no conserva parámetros gráficos ocultos en su solicitud. La selección

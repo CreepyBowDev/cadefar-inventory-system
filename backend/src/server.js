@@ -5,6 +5,7 @@ import { app } from './app.js';
 import db from './data/models/index.js';
 import { reporteExportacionService } from './business/services/reporte.exportacion.service.js';
 import entorno from './shared/utils/pagos-entorno.cjs';
+import { alertasTelegramService } from './business/services/alertas-telegram.service.js'; // CU57
 
 const PORT = process.env.PORT || 3000;
 const HOST = entorno.esPruebaLocal() ? '127.0.0.1' : '0.0.0.0';
@@ -23,12 +24,15 @@ export const iniciarServidor = async () => {
         server.once('error', reject);
     });
     console.log(`Servidor ejecutándose en puerto ${server.address().port}`);
+    // CU57 · programar el envío diario de alertas por Telegram (si está configurado)
+    if (!entorno.esPruebaLocal()) alertasTelegramService.programar();
 
     let closing;
     const cerrar = () => {
         if (!closing) closing = (async () => {
             process.removeListener('SIGTERM', onSignal);
             process.removeListener('SIGINT', onSignal);
+            alertasTelegramService.detener(); // CU57
             try {
                 // Cerrar admisión y abortar generación/entrega antes de cerrar DB.
                 // Se espera SQL/limpieza; no liberar conexiones con SELECT vivo.

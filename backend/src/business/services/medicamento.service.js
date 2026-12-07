@@ -55,6 +55,7 @@ const toPublicMedicamento = (medicamento) => {
         idMedicamento: data.id_medicamento,
         idProveedorLaboratorio: data.id_proveedor_laboratorio,
         codigoMedicamento: data.codigo_medicamento,
+        codigoBarras: data.codigo_barras ?? null, // CU56
         nombreComercial: data.nombre_comercial,
         formaFarmaceutica: data.forma_farmaceutica,
         presentacion: data.presentacion,

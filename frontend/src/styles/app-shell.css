@@ -684,3 +684,20 @@
     transition: none;
   }
 }
+
+/* CU56 · Escáner de código de barras */
+.escaner { display: grid; gap: 12px; margin-bottom: 12px; }
+.escaner__video { width: 100%; max-width: 420px; min-height: 220px; border-radius: 8px; overflow: hidden; background: #0d1b21; }
+.escaner__video--oculto { display: none; }
+.escaner__acciones { display: flex; gap: 8px; }
+.escaner__manual { display: grid; gap: 4px; }
+.escaner__manual label { font-weight: 600; }
+.escaner__manual > div { display: flex; gap: 8px; }
+.escaner__manual input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #c7d3d6; border-radius: 6px; }
+.escaner__error, .venta-escaner__error { color: #b42318; font-weight: 600; margin: 6px 0 0; }
+.venta-escaner { margin: 8px 0 12px; }
+.venta-escaner__ok { color: #146c2e; margin: 6px 0 0; }
+.codigo-barras { font-family: monospace; letter-spacing: 1px; }
+
+/* CU57 · Vista previa del mensaje de Telegram */
+.telegram-preview { max-width: 520px; margin: 0; padding: 14px 16px; white-space: pre-wrap; font-family: inherit; line-height: 1.5; background: #e7f3fb; border-radius: 12px 12px 12px 2px; border: 1px solid #c9e2f2; color: #10222b; }

@@ -7,6 +7,7 @@ import { ExportacionTabular } from '../components/ExportacionTabular.jsx';
 import { ReporteFuenteEstadisticas } from '../components/ReporteFuenteEstadisticas.jsx';
 import { PerdidasResumen, PerdidasTable } from '../components/PerdidasResultado.jsx';
 import { useReporteConsulta } from '../hooks/useReporteConsulta.js';
+import { ReporteVoz } from '../components/ReporteVoz.jsx'; // CU55
 import { getReportePerdidas } from '../services/reporte.service.js';
 import '../styles/reportes.css';
 
@@ -22,6 +23,7 @@ export const PerdidasPage = () => {
   return <div className="catalogo-page reporte-perdidas-page">
     <header className="page-heading"><div><h2>Consulta de pérdidas</h2><p>Consulta retiros brutos por vencimiento o daño, con costos e importes históricos del servidor.</p></div></header>
     <section className="catalogo-panel" aria-label="Consulta de pérdidas">
+      <ReporteVoz tipoActual="perdidas" />
       <fieldset className="reporte-vista"><legend>Vista del reporte de pérdidas</legend><label><input type="radio" name="reporte-vista" value="CONSULTA" checked={!estadisticas} onChange={() => { setSeleccionEstadisticas(false); cambiarVista('CONSULTA'); }} />Consulta</label><label><input type="radio" name="reporte-vista" value="ESTADISTICAS" checked={estadisticas} onChange={() => setSeleccionEstadisticas(true)} />Estadísticas</label></fieldset>
       <ReporteFilters tipo="perdidas" borrador={borrador} onChange={cambiarBorrador} disabled={consulta.loading || restringida} onSearch={buscar} onClear={limpiar} />
       <FeedbackMessage message={errorLocal || aplicada.error} />

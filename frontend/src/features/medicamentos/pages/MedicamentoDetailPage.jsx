@@ -8,6 +8,7 @@ import { ROLES } from '../../../constants/roles.js';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { getApiErrorMessage } from '../../../utils/apiError.js';
 import { getMedicamento } from '../services/medicamento.service.js';
+import { MedicamentoCodigoBarras } from '../components/MedicamentoCodigoBarras.jsx'; // CU56
 import '../styles/medicamentos.css';
 
 export const MedicamentoDetailPage = () => {
@@ -50,6 +51,8 @@ export const MedicamentoDetailPage = () => {
         {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         <div><dt>Estado</dt><dd><StatusBadge active={med.estado} /></dd></div>
       </dl></section>
+      {/* CU56 · Código de barras del medicamento */}
+      <MedicamentoCodigoBarras medicamento={med} puedeEditar={usuario.idRol === ROLES.REGENTE} onActualizado={setMed} />
     </>}
   </div>;
 };

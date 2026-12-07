@@ -100,3 +100,15 @@
   .reporte-estadisticas__controles { flex-direction: column; align-items: stretch; }
   .reporte-estadisticas__controles .form-field, .reporte-estadisticas__seleccion .form-field { flex-basis: auto; }
 }
+
+/* CU55 · Consultar reportes por voz */
+.reporte-voz { margin-bottom: 16px; padding: 12px 14px; border: 1px dashed #16645c; border-radius: 10px; background: #f3f9f8; }
+.reporte-voz__fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.reporte-voz__form { display: flex; flex: 1 1 320px; gap: 8px; }
+.reporte-voz__form input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #c7d3d6; border-radius: 6px; }
+.reporte-voz__activo { animation: reporte-voz-pulso 1s infinite; }
+@keyframes reporte-voz-pulso { 50% { opacity: .6; } }
+.reporte-voz__estado { margin: 8px 0 0; color: #16645c; font-weight: 600; }
+.reporte-voz__ok { margin: 8px 0 0; color: #146c2e; }
+.reporte-voz__error { margin: 8px 0 0; color: #b42318; font-weight: 600; }
+.reporte-voz .form-field__help { margin: 8px 0 0; }

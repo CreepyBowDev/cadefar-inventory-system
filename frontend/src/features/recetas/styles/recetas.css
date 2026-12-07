@@ -16,3 +16,20 @@
 .receta-table { min-width: 58rem; }
 .receta-table td { vertical-align: top; }
 .receta-table th { white-space: nowrap; }
+
+/* CU58 · Leer receta con la cámara (OCR) */
+.receta-ocr { margin-bottom: 16px; padding: 12px 14px; border: 1px dashed #16645c; border-radius: 10px; background: #f3f9f8; display: grid; gap: 8px; }
+.receta-ocr h3 { margin: 0; }
+.receta-ocr__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.receta-ocr__acciones .is-disabled { opacity: .5; pointer-events: none; }
+.receta-ocr__video { width: 100%; max-width: 480px; border-radius: 8px; background: #0d1b21; }
+.receta-ocr__progreso { color: #16645c; font-weight: 600; margin: 0; }
+.receta-ocr__error { color: #b42318; font-weight: 600; margin: 0; }
+.receta-ocr__resultado { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.receta-ocr__resultado img { max-width: 220px; border-radius: 6px; border: 1px solid #c7d3d6; }
+.receta-ocr__resultado dl { display: grid; gap: 4px; margin: 8px 0; }
+.receta-ocr__resultado dl div { display: flex; gap: 6px; }
+.receta-ocr__resultado dt { font-weight: 600; }
+.receta-ocr__resultado dt::after { content: ':'; }
+.receta-ocr__resultado dd { margin: 0; }
+.receta-ocr__texto pre { white-space: pre-wrap; max-height: 200px; overflow: auto; background: #fff; padding: 8px; border-radius: 6px; }

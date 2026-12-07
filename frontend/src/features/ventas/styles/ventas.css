@@ -62,3 +62,21 @@
   .venta-anulacion__motivo { grid-column: auto; }
   .venta-filters__actions { flex-direction: column; }
 }
+
+/* CU54 · Etiqueta de indicaciones de uso */
+.etiqueta-form__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 16px; }
+.etiqueta-form__producto, .etiqueta-form__indicaciones { grid-column: 1 / -1; }
+.etiqueta-form__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.etiqueta-preview { margin-top: 16px; max-width: 420px; border: 2px solid #16645c; border-radius: 8px; padding: 0 14px 12px; display: grid; gap: 6px; background: #fff; color: #172b36; }
+.etiqueta-preview__cabecera { margin: 0 -14px 4px; padding: 6px; background: #16645c; color: #fff; text-align: center; font-weight: 600; }
+.etiqueta-preview__medicamento { font-size: 1.15rem; }
+.etiqueta-preview p { margin: 0; }
+.etiqueta-preview small { color: #52636b; }
+.etiqueta-preview__horarios { display: flex; flex-wrap: wrap; gap: 6px; }
+.etiqueta-preview__horarios span { background: #e8f1ef; color: #16645c; border-radius: 6px; padding: 4px 10px; font-weight: 600; }
+.etiqueta-preview__alerta { color: #b42318; font-weight: 600; }
+
+/* CU59 · Alerta de duplicidad de principio activo */
+.venta-duplicidad { margin: 12px 0; padding: 12px 14px; border: 1px solid #f0b429; border-left: 5px solid #d97706; border-radius: 8px; background: #fff8e6; color: #5c3b00; }
+.venta-duplicidad ul { margin: 6px 0; padding-left: 20px; }
+.venta-duplicidad p { margin: 4px 0 0; }

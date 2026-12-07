@@ -47,6 +47,12 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: false,
                 unique: 'uq_medicamento_codigo'
             },
+            // CU56 · código de barras del fabricante (opcional, único)
+            codigo_barras: {
+                type: DataTypes.STRING(32),
+                allowNull: true,
+                unique: 'uq_medicamento_codigo_barras'
+            },
             nombre_comercial: {
                 type: DataTypes.STRING(150),
                 allowNull: false

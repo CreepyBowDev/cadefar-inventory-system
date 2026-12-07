@@ -14,6 +14,7 @@ import { VentaEstado } from '../components/VentaEstado.jsx';
 import { VentaError } from '../components/VentaError.jsx';
 import { VentaDetallesTable } from '../components/VentaDetallesTable.jsx';
 import { VentaAnularForm } from '../components/VentaAnularForm.jsx';
+import { VentaEtiquetaIndicaciones } from '../components/VentaEtiquetaIndicaciones.jsx';
 import { getVenta, confirmarVenta, anularVenta } from '../services/venta.service.js';
 import { advertenciasRecetasVenta } from '../utils/ventaForm.js';
 import { leerConsultaVenta, serializarConsultaVenta } from '../utils/consultaVenta.js';
@@ -127,6 +128,8 @@ const VentaDetalle = ({ idVenta }) => {
         {status === 401 && <a className="button button--primary" href="/login">Ir al inicio de sesión</a>}
         <button ref={confirmButton} className="button button--primary" type="button" disabled={submitting || requiereConsulta || restringida || !venta.detalles.length} onClick={() => setOpen(true)}>Confirmar venta</button>
       </section>}
+      {/* CU54 · Generar etiqueta de indicaciones de uso */}
+      {venta.estadoOperacion === 'CONFIRMADA' && [ROLES.VENDEDOR, ROLES.REGENTE].includes(usuario?.idRol) && venta.detalles.length > 0 && <VentaEtiquetaIndicaciones venta={venta} />}
       {['PENDIENTE', 'CONFIRMADA'].includes(venta.estadoOperacion) && usuario?.idRol === ROLES.ADMINISTRADOR && <VentaAnularForm venta={venta} motivo={motivo} onChange={setMotivo} onSubmit={anular} submitting={submitting} error={error} status={status} requiereConsulta={requiereConsulta} />}
     </>}
     <ConfirmDialog manageFocus returnFocusRef={confirmButton} open={open && !!venta && venta.estadoOperacion === 'PENDIENTE'} title="Confirmar venta" description={venta ? `Venta #${venta.idVenta}: ${venta.detalles.length} detalles, total registrado ${costoDecimal(venta.total)}. Se revalidarán recetas, stock y vencimientos. Si todo es válido, se confirmará la venta y se descontará inventario de forma conjunta.` : ''}
