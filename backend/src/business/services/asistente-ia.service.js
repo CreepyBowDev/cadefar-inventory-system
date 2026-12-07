@@ -112,30 +112,58 @@ Reglas:
 - No des diagnósticos ni recomendaciones médicas o de dosis: indica que eso corresponde a un profesional de salud o al Regente con la receta.
 - Si la pregunta no tiene relación con la farmacia, responde amablemente que solo ayudas con CADEFAR.`;
 
-const llamarGemini = async ({ contents, herramientas, sistema }) => {
-    const clave = process.env.GEMINI_API_KEY?.trim();
-    const modelo = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+const esperar = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Modelos a probar en orden: el principal y luego los de respaldo (GEMINI_MODELOS_RESPALDO, separados por coma)
+const modelosDisponibles = () => {
+    const principal = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+    const respaldo = (process.env.GEMINI_MODELOS_RESPALDO ?? 'gemini-3.8-flash,gemini-flash-latest,gemini-2.5-flash')
+        .split(',').map(m => m.trim()).filter(Boolean);
+    return [...new Set([principal, ...respaldo])];
+};
+
+const llamarModelo = async (modelo, { contents, herramientas, sistema }) => {
     const controlador = new AbortController();
     const reloj = setTimeout(() => controlador.abort(), TIMEOUT_MS);
     try {
         const respuesta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
             method: 'POST', signal: controlador.signal,
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY?.trim() },
             body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents,
                 tools: [{ functionDeclarations: herramientas.map(h => h.declaracion) }],
                 generationConfig: { temperature: 0.2, maxOutputTokens: 1024 } })
         });
         const cuerpo = await respuesta.json().catch(() => ({}));
-        if (respuesta.status === 429) throw new AppError('El asistente alcanzó el límite gratuito de consultas. Intente en unos minutos.', 503);
-        if (!respuesta.ok) throw new AppError(`El servicio de IA respondió con error: ${cuerpo.error?.message || respuesta.status}`, 502);
-        const contenido = cuerpo.candidates?.[0]?.content;
-        if (!contenido?.parts?.length) throw new AppError('El asistente no pudo generar una respuesta. Reformule la pregunta.', 502);
-        return contenido;
+        return { status: respuesta.status, ok: respuesta.ok, cuerpo };
+    } finally { clearTimeout(reloj); }
+};
+
+// Reintenta ante saturación (503/500/429) y cambia al modelo de respaldo si el principal sigue fallando
+const llamarGemini = async (datos) => {
+    let ultimoError = null;
+    try {
+        for (const modelo of modelosDisponibles()) {
+            for (let intento = 1; intento <= 2; intento++) {
+                const { status, ok, cuerpo } = await llamarModelo(modelo, datos);
+                if (ok) {
+                    const contenido = cuerpo.candidates?.[0]?.content;
+                    if (!contenido?.parts?.length) throw new AppError('El asistente no pudo generar una respuesta. Reformule la pregunta.', 502);
+                    return contenido;
+                }
+                ultimoError = { status, mensaje: cuerpo.error?.message || String(status) };
+                const transitorio = [429, 500, 503].includes(status);
+                if (!transitorio && status !== 404) throw new AppError(`El servicio de IA respondió con error: ${ultimoError.mensaje}`, 502);
+                if (status === 404 || status === 429) break; // modelo inexistente o sin cuota: pasar al siguiente
+                if (intento < 2) await esperar(1500);
+            }
+        }
     } catch (error) {
         if (error.name === 'AbortError') throw new AppError('El asistente tardó demasiado en responder. Intente de nuevo.', 504);
         if (error instanceof AppError) throw error;
         throw new AppError('No se pudo conectar con el servicio de IA. Verifique la conexión a internet.', 503);
-    } finally { clearTimeout(reloj); }
+    }
+    if (ultimoError?.status === 429) throw new AppError('El asistente alcanzó el límite gratuito de consultas. Intente en unos minutos.', 503);
+    throw new AppError('El servicio de IA de Google está saturado en este momento. Intente de nuevo en unos segundos.', 503);
 };
 
 export class asistenteIaService {
