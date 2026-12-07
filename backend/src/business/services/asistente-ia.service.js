@@ -116,8 +116,8 @@ const esperar = (ms) => new Promise(r => setTimeout(r, ms));
 
 // Modelos a probar en orden: el principal y luego los de respaldo (GEMINI_MODELOS_RESPALDO, separados por coma)
 const modelosDisponibles = () => {
-    const principal = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
-    const respaldo = (process.env.GEMINI_MODELOS_RESPALDO ?? 'gemini-3.8-flash,gemini-flash-latest,gemini-2.5-flash')
+    const principal = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash';
+    const respaldo = (process.env.GEMINI_MODELOS_RESPALDO ?? 'gemini-3.5-flash-lite,gemini-3.6-flash,gemini-flash-lite-latest,gemini-4-hydrogen,gemini-3.8-flash')
         .split(',').map(m => m.trim()).filter(Boolean);
     return [...new Set([principal, ...respaldo])];
 };
