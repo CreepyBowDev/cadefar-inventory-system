@@ -16,7 +16,8 @@ import { obtenerFechaComercial } from '../../shared/utils/vencimiento.js';
 const { ADMINISTRADOR: ADM, REGENTE: REG, VENDEDOR: VEN } = ROLES;
 const MAX_RONDAS = 4;
 const MAX_ITEMS = 25;
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 18000;      // tiempo máximo por llamada a un modelo
+const PRESUPUESTO_MS = 55000;  // tiempo máximo total de una ronda (con respaldos)
 const fecha = { type: 'STRING', description: 'Fecha en formato YYYY-MM-DD' };
 const recortar = lista => ({ total: lista.length, items: lista.slice(0, MAX_ITEMS) });
 
@@ -122,9 +123,10 @@ const modelosDisponibles = () => {
     return [...new Set([principal, ...respaldo])];
 };
 
-const llamarModelo = async (modelo, { contents, herramientas, sistema }) => {
+const llamarModelo = async (modelo, { contents, herramientas, sistema }, limiteMs) => {
     const controlador = new AbortController();
-    const reloj = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+    const reloj = setTimeout(() => controlador.abort(), limiteMs);
+    const inicio = Date.now();
     try {
         const respuesta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
             method: 'POST', signal: controlador.signal,
@@ -134,35 +136,47 @@ const llamarModelo = async (modelo, { contents, herramientas, sistema }) => {
                 generationConfig: { temperature: 0.2, maxOutputTokens: 1024 } })
         });
         const cuerpo = await respuesta.json().catch(() => ({}));
+        console.info(`[asistente-ia] ${modelo} HTTP ${respuesta.status} en ${Date.now() - inicio} ms`);
         return { status: respuesta.status, ok: respuesta.ok, cuerpo };
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            console.warn(`[asistente-ia] ${modelo} sin respuesta en ${limiteMs} ms, se prueba el siguiente modelo`);
+            return { status: 504, ok: false, cuerpo: { error: { message: 'tiempo de espera agotado' } } };
+        }
+        throw error;
     } finally { clearTimeout(reloj); }
 };
 
-// Reintenta ante saturación (503/500/429) y cambia al modelo de respaldo si el principal sigue fallando
+// Reintenta ante saturación (503/500), pasa al modelo de respaldo si uno falla o se demora, con un límite total de tiempo
 const llamarGemini = async (datos) => {
+    const inicio = Date.now();
     let ultimoError = null;
     try {
         for (const modelo of modelosDisponibles()) {
             for (let intento = 1; intento <= 2; intento++) {
-                const { status, ok, cuerpo } = await llamarModelo(modelo, datos);
+                const restante = PRESUPUESTO_MS - (Date.now() - inicio);
+                if (restante < 3000) break;
+                const { status, ok, cuerpo } = await llamarModelo(modelo, datos, Math.min(TIMEOUT_MS, restante));
                 if (ok) {
                     const contenido = cuerpo.candidates?.[0]?.content;
-                    if (!contenido?.parts?.length) throw new AppError('El asistente no pudo generar una respuesta. Reformule la pregunta.', 502);
-                    return contenido;
+                    if (contenido?.parts?.length) return contenido;
+                    ultimoError = { status: 502, mensaje: 'respuesta vacía' };
+                    break;
                 }
                 ultimoError = { status, mensaje: cuerpo.error?.message || String(status) };
-                const transitorio = [429, 500, 503].includes(status);
-                if (!transitorio && status !== 404) throw new AppError(`El servicio de IA respondió con error: ${ultimoError.mensaje}`, 502);
-                if (status === 404 || status === 429) break; // modelo inexistente o sin cuota: pasar al siguiente
-                if (intento < 2) await esperar(1500);
+                if (![404, 429, 500, 503, 504].includes(status)) throw new AppError(`El servicio de IA respondió con error: ${ultimoError.mensaje}`, 502);
+                if (status !== 503 && status !== 500) break; // 404, 429 o demora: pasar al siguiente modelo
+                if (intento < 2) await esperar(1200);
             }
+            if (PRESUPUESTO_MS - (Date.now() - inicio) < 3000) break;
         }
     } catch (error) {
-        if (error.name === 'AbortError') throw new AppError('El asistente tardó demasiado en responder. Intente de nuevo.', 504);
         if (error instanceof AppError) throw error;
+        console.error('[asistente-ia] error de conexión:', error.message);
         throw new AppError('No se pudo conectar con el servicio de IA. Verifique la conexión a internet.', 503);
     }
     if (ultimoError?.status === 429) throw new AppError('El asistente alcanzó el límite gratuito de consultas. Intente en unos minutos.', 503);
+    if (ultimoError?.status === 504) throw new AppError('El asistente tardó demasiado en responder. Intente de nuevo.', 504);
     throw new AppError('El servicio de IA de Google está saturado en este momento. Intente de nuevo en unos segundos.', 503);
 };
 
@@ -192,9 +206,14 @@ export class asistenteIaService {
                 let resultado;
                 try {
                     // Una herramienta fuera del rol simplemente no existe para el modelo.
+                    const t = Date.now();
                     resultado = herramienta ? await herramienta.ejecutar(functionCall.args || {}, auditoria)
                         : { error: 'El usuario no tiene permiso para esta consulta' };
-                } catch { resultado = { error: 'La consulta no se pudo completar' }; }
+                    console.info(`[asistente-ia] herramienta ${functionCall.name} en ${Date.now() - t} ms`);
+                } catch (error) {
+                    console.error(`[asistente-ia] herramienta ${functionCall.name} falló:`, error.message);
+                    resultado = { error: 'La consulta no se pudo completar' };
+                }
                 consultasUsadas.push(functionCall.name);
                 respuestas.push({ functionResponse: { name: functionCall.name, response: { resultado },
                     ...(functionCall.id ? { id: functionCall.id } : {}) } });
