@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../api/api.js';
 import { getApiErrorMessage } from '../../../utils/apiError.js';
+import escudoCadefar from '../../../assets/images/brand/escudo-cadefar-160.png';
 import './asistente-ia.css';
 
 const SUGERENCIAS = {
@@ -56,7 +57,7 @@ export const AsistenteIa = ({ usuario }) => {
   return <>
     {abierto && <section className="asistente-ia" role="dialog" aria-label="Asistente de IA de CADEFAR">
       <header className="asistente-ia__cabecera">
-        <div><strong>🤖 Asistente CADEFAR</strong><small>IA · solo consulta datos del sistema</small></div>
+        <div className="asistente-ia__titulo"><img src={escudoCadefar} alt="" className="asistente-ia__logo" /><div><strong>Asistente CADEFAR</strong><small>IA · solo consulta datos del sistema</small></div></div>
         <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar asistente">✕</button>
       </header>
       <div className="asistente-ia__mensajes">
@@ -77,6 +78,6 @@ export const AsistenteIa = ({ usuario }) => {
         <button type="submit" className="button button--primary" disabled={pensando || !texto.trim() || configurado === false}>Enviar</button>
       </form>
     </section>}
-    <button type="button" className="asistente-ia__burbuja" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} aria-label="Abrir asistente de IA">{abierto ? '✕' : '🤖'}</button>
+    <button type="button" className="asistente-ia__burbuja" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} aria-label="Abrir asistente de IA">{abierto ? '✕' : <img src={escudoCadefar} alt="" className="asistente-ia__burbuja-logo" />}</button>
   </>;
 };

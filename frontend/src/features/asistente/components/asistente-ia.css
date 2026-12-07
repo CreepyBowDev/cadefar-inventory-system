@@ -1,7 +1,12 @@
 
 /* CU60 · Asistente de IA */
-.asistente-ia__burbuja { position: fixed; right: 22px; bottom: 22px; z-index: 900; width: 58px; height: 58px; border-radius: 50%; border: 0; background: #16645c; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-.asistente-ia__burbuja:hover { background: #0f4c46; }
+.asistente-ia__burbuja { position: fixed; right: 22px; bottom: 22px; z-index: 900; width: 58px; height: 58px; border-radius: 50%; border: 0; background: #16181d; color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.3); border: 2px solid #f5a623; display: grid; place-items: center; padding: 0; }
+.asistente-ia__burbuja:hover { background: #24272e; transform: scale(1.05); }
+.asistente-ia__burbuja { transition: transform .15s ease, background .15s ease; }
+.asistente-ia__burbuja-logo { width: 38px; height: 38px; object-fit: contain; }
+.asistente-ia__titulo { display: flex !important; align-items: center; gap: 10px; }
+.asistente-ia__titulo > div { display: grid; }
+.asistente-ia__logo { width: 34px; height: 34px; object-fit: contain; background: #16181d; border-radius: 50%; padding: 4px; border: 1.5px solid #f5a623; }
 .asistente-ia { position: fixed; right: 22px; bottom: 92px; z-index: 900; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 130px)); display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden; color: #172b36; }
 .asistente-ia__cabecera { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #16645c; color: #fff; }
 .asistente-ia__cabecera div { display: grid; }
